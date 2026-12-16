@@ -1,0 +1,30 @@
+# Codex port of .claude/hooks/block_rm.sh (denied Bash commands containing "rm -rf").
+# Unlike the Claude hook, this also covers the common flag spellings, not just the literal "rm -rf".
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-Rf", "-fR"]],
+    decision = "forbidden",
+    justification = "Blocked: recursive forced delete is not allowed in this repo. Ask the user.",
+    match = [
+        ["rm", "-rf", "build"],
+        ["rm", "-fr", "build"],
+    ],
+    not_match = [
+        ["rm", "notes.txt"],
+        ["rm", "-f", "notes.txt"],
+    ],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-r", "-R"], ["-f"]],
+    decision = "forbidden",
+    justification = "Blocked: recursive forced delete is not allowed in this repo. Ask the user.",
+    match = [["rm", "-r", "-f", "build"]],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-f"], ["-r", "-R"]],
+    decision = "forbidden",
+    justification = "Blocked: recursive forced delete is not allowed in this repo. Ask the user.",
+    match = [["rm", "-f", "-r", "build"]],
+)

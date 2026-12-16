@@ -1,6 +1,6 @@
 #!/bin/bash
 cmd=$(jq -r '.tool_input.command // ""')
-
+2
 if printf '%s' "$cmd" | grep -qF 'rm -rf'; then
     jq -n '{
     hookSpecificOutput: {
