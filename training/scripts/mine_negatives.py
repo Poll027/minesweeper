@@ -67,13 +67,21 @@ def email_search_rows(n, active_days):
     """Search-driven pass: real text that mentions emails, incl. hard 'send X to Y' cases."""
     since = (date.today() - timedelta(days=active_days)).isoformat()
     for q in EMAIL_QUERIES:
-        items = gh("search/issues", q=f"{q} is:public updated:>{since}", sort="updated",
-                   per_page=min(n, 100))["items"]
-        for it in items:
-            if keep(it["user"], it["body"]) and EMAIL.search(it["body"]):
-                kind = "pr_body" if "pull_request" in it else "issue_body"
-                repo = it["repository_url"].split("repos/")[1]
-                yield repo, kind, it["body"], it["html_url"], it["created_at"]
+        for page in range(1, (n + 99) // 100 + 1):
+            items = gh(
+                "search/issues",
+                q=f"{q} is:public updated:>{since}",
+                sort="updated",
+                per_page=min(100, n - 100 * (page - 1)),
+                page=page,
+            )["items"]
+            if not items:
+                break
+            for it in items:
+                if keep(it["user"], it["body"]) and EMAIL.search(it["body"]):
+                    kind = "pr_body" if "pull_request" in it else "issue_body"
+                    repo = it["repository_url"].split("repos/")[1]
+                    yield repo, kind, it["body"], it["html_url"], it["created_at"]
 
 
 def main():
